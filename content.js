@@ -13,6 +13,8 @@ window.LOOKS_LIKE_PEACE = {
       museumUrl: "https://www.metmuseum.org/art/collection/search/10159",
       nativePerspectivesUrl: "https://www.metmuseum.org/about-the-met/curatorial-departments/the-american-wing/native-perspectives",
       splatFile: "assets/worlds/fur-traders-descending-the-missouri.spz",
+      juxtaposeEmbed: "https://cdn.knightlab.com/libs/juxtapose/latest/embed/index.html?uid=5e900cb6-f3f8-11f1-ba1b-0e6f42328d7d",
+      juxtaposeHeight: 960,
       walkthroughVideo: "",
       annotations: [
         {

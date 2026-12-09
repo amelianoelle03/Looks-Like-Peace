@@ -69,6 +69,16 @@ button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 3px sol
 .introduction-card h2 { margin: 0 0 0.6rem; color: var(--wine-dark); font: 600 1.25rem var(--serif); }
 .introduction-card p { margin: 0; color: var(--muted); font-size: 0.88rem; line-height: 1.65; }
 .introduction-card ol { margin: 0; padding-left: 1.25rem; color: var(--muted); font-size: 0.88rem; line-height: 1.75; }
+.introduction-history { margin-top: clamp(2.5rem, 5vw, 4rem); padding-top: clamp(1.75rem, 3vw, 2.5rem); border-top: 1px solid var(--soft-line); }
+.introduction-history-heading { max-width: 760px; margin-bottom: 1.5rem; }
+.introduction-history-heading h2 { margin: 0; color: var(--wine-dark); font: 600 clamp(1.65rem, 3vw, 2.35rem)/1.15 var(--serif); letter-spacing: -0.025em; }
+.introduction-history-heading > p:last-child { margin: 0.7rem 0 0; color: var(--muted); font-size: 0.95rem; line-height: 1.7; }
+.history-periods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.history-period { padding: 1.15rem 1.2rem; border: 1px solid var(--soft-line); border-top: 3px solid var(--wine); border-radius: 0.35rem; background: rgba(255,250,241,0.7); }
+.history-period-date { margin: 0 0 0.45rem; color: var(--wine); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.history-period h3 { margin: 0 0 0.7rem; color: var(--wine-dark); font: 600 1.2rem/1.25 var(--serif); }
+.history-period p:not(.history-period-date) { margin: 0.65rem 0 0; color: var(--muted); font-size: 0.86rem; line-height: 1.7; }
+.history-context-note { max-width: 800px; margin: 1.3rem 0 0; padding-left: 0.9rem; border-left: 3px solid var(--wine); color: var(--wine-dark); font: italic 1rem/1.65 var(--serif); }
 .introduction-actions { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; }
 .introduction-source { margin: 1.5rem 0 0; color: var(--muted); font-size: 0.75rem; }
 .introduction-source a { color: var(--wine); text-underline-offset: 0.15em; }
@@ -231,6 +241,7 @@ textarea::placeholder { color: #786e66; opacity: 0.85; }
   .experience-shell { width: 100%; }
   .first-layout, .marble-layout, .reconsider-layout { grid-template-columns: 1fr; }
   .introduction-grid { grid-template-columns: 1fr; }
+  .history-periods { grid-template-columns: 1fr; }
   .reflection-form { max-width: none; }
   .marble-preview { min-height: 25rem; }
   .space-aside { grid-template-columns: 1fr 1fr; }
