@@ -8,10 +8,20 @@
     <title>Looks Like Peace — A visitor journey through American painting</title>
     <link rel="preconnect" href="https://cdn.knightlab.com" />
     <link rel="stylesheet" href="https://cdn.knightlab.com/libs/juxtapose/latest/css/juxtapose.css" />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+          "@sparkjsdev/spark": "https://sparkjs.dev/releases/spark/2.4.0/spark.module.js"
+        }
+      }
+    </script>
     <script defer src="https://cdn.knightlab.com/libs/juxtapose/latest/js/juxtapose.min.js"></script>
     <script defer src="content.js"></script>
-    <script defer src="app.js"></script>
+    <script defer src="app.js?v=3"></script>
+    <script type="module" src="spark-viewer.js?v=8"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to the experience</a>
@@ -60,7 +70,7 @@
               <h2>How it works</h2>
               <ol>
                 <li>Form a first impression.</li>
-                <li>Explore an imagined environment through Marble.</li>
+                <li>Explore a locally saved imagined environment in an interactive 3D viewer.</li>
                 <li>Compare the original with historical annotations through Juxtapose.</li>
                 <li>Reconsider your interpretation by writing or revising a short exhibition label.</li>
               </ol>
@@ -103,6 +113,7 @@
         <div class="first-layout">
           <figure class="artwork-card">
             <img class="main-artwork" data-artwork-image alt="A fur trader paddles a canoe down a quiet river with a younger passenger, cargo, and a black cat. Soft light and reflections fill the scene." />
+            <div class="artwork-image-fallback" data-artwork-fallback hidden></div>
             <figcaption class="artwork-caption">
               <div><cite data-artwork-title></cite><span class="caption-separator">·</span><span data-artwork-artist></span><span class="caption-separator">·</span><span data-artwork-date></span></div>
               <div class="museum-credit" data-artwork-credit></div>
@@ -129,15 +140,17 @@
         </div>
         <div class="marble-layout">
           <div class="marble-viewer" aria-labelledby="marble-viewer-title">
-            <div class="viewer-topline"><span class="viewer-mark" aria-hidden="true">✳</span><span id="marble-viewer-title">A world by World Labs Marble</span><span class="viewer-status" id="marble-status" role="status" aria-live="polite">External world</span></div>
-            <div class="marble-preview">
-              <img data-artwork-image alt="The painting that inspired the Marble world, shown here as a still preview." />
-              <div class="preview-shade"></div>
-              <div class="preview-copy">
+            <div class="viewer-topline"><span class="viewer-mark" aria-hidden="true">✳</span><span id="marble-viewer-title">An imagined world, saved with this project</span><span class="viewer-status" id="marble-status" role="status" aria-live="polite">Local world</span></div>
+            <div class="marble-preview splat-preview">
+              <div class="splat-viewer" data-splat-viewer aria-label="Interactive Gaussian-splat world viewer"></div>
+              <div class="splat-loading" data-splat-status role="status" aria-live="polite">Choose a painting to load its saved world.</div>
+              <div class="splat-viewer-actions">
+                <button class="splat-viewer-action" type="button" data-toggle-splat-fullscreen aria-label="Enter full screen" aria-pressed="false">Full screen</button>
+                <button class="splat-viewer-action" type="button" data-reset-splat-view aria-label="Reset the world view">Reset view</button>
+              </div>
+              <div class="splat-caption">
                 <p class="eyebrow">Step into an imagined landscape</p>
-                <h2>This is an external, interactive world.</h2>
-                <p>Marble opens in a new tab. Use its on-screen controls to look around; select “Open in VR” there if you have a compatible headset.</p>
-                <a class="button button-primary launch-marble" target="_blank" rel="noopener noreferrer" data-marble-link>Open Marble world <span aria-hidden="true">↗</span></a>
+                <p>Drag to look around · Scroll or pinch to zoom</p>
               </div>
             </div>
           </div>
@@ -148,7 +161,7 @@
             </div>
             <div class="instruction-card">
               <h2>How to look around</h2>
-              <p>Once Marble opens, follow the controls shown in its viewer to change your viewpoint. The world is optional; you can return here whenever you are ready.</p>
+              <p>Drag or swipe the picture to look around. Scroll with a mouse or pinch on a touchscreen to zoom. If you get turned around, choose “Reset view.” This imagined scene is optional; return to the painting whenever you are ready.</p>
               <div class="walkthrough" data-walkthrough></div>
             </div>
             <div class="button-row space-actions">
@@ -185,7 +198,7 @@
           <details class="annotation-disclosure footnotes-disclosure">
             <summary>Footnotes</summary>
             <div class="annotation-disclosure-content">
-              <p class="source-line">Sources: <a data-met-link target="_blank" rel="noopener noreferrer">The Metropolitan Museum of Art collection record</a><span data-native-source-separator> · </span><a data-native-perspectives-link target="_blank" rel="noopener noreferrer">The Met, “Native Perspectives”</a><span data-political-source-separator> · </span><a data-political-context-link target="_blank" rel="noopener noreferrer">The 1840 log-cabin campaign</a><span data-juxtapose-source-separator> · </span><a data-juxtapose-source-link target="_blank" rel="noopener noreferrer">Supplied Juxtapose comparison</a></p>
+              <p class="source-line">Sources: <a data-met-link target="_blank" rel="noopener noreferrer">The Metropolitan Museum of Art collection record</a><span data-study-source-separator hidden> · </span><a data-study-link target="_blank" rel="noopener noreferrer" hidden>The Met, “Talking It Over: A Patriotic Genre Painting”</a><span data-native-source-separator> · </span><a data-native-perspectives-link target="_blank" rel="noopener noreferrer">The Met, “Native Perspectives”</a><span data-political-source-separator> · </span><a data-political-context-link target="_blank" rel="noopener noreferrer">The 1840 log-cabin campaign</a><span data-juxtapose-source-separator> · </span><a data-juxtapose-source-link target="_blank" rel="noopener noreferrer">Supplied Juxtapose comparison</a></p>
             </div>
           </details>
         </div>
@@ -204,6 +217,7 @@
         <div class="reconsider-layout">
           <figure class="artwork-card reconsider-artwork">
             <img class="main-artwork" data-artwork-image alt="George Caleb Bingham’s Fur Traders Descending the Missouri." />
+            <div class="artwork-image-fallback" data-artwork-fallback hidden></div>
             <figcaption class="artwork-caption"><cite data-artwork-title></cite><span class="caption-separator">·</span><span data-artwork-artist></span><span class="caption-separator">·</span><span data-artwork-date></span></figcaption>
           </figure>
           <div class="reconsider-content">

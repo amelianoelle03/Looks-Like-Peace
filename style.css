@@ -97,6 +97,10 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
 .first-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr); align-items: start; gap: clamp(1.4rem, 4vw, 3.8rem); }
 .artwork-card { min-width: 0; margin: 0; }
 .main-artwork { display: block; width: 100%; height: auto; border: 1px solid #bca995; border-radius: 0.3rem; background: #e7dac7; box-shadow: 0 10px 24px rgba(65, 38, 22, 0.08); }
+.artwork-image-fallback { min-height: 18rem; display: grid; place-content: center; gap: 0.8rem; padding: 2rem; border: 1px solid #bca995; border-radius: 0.3rem; background: linear-gradient(145deg, #eee5d7, #dfd1c0); color: var(--wine-dark); text-align: center; }
+.artwork-image-fallback strong { font: 600 clamp(1.35rem, 3vw, 2rem)/1.2 var(--serif); }
+.artwork-image-fallback p { max-width: 32rem; margin: 0 auto; color: var(--muted); font-size: 0.9rem; line-height: 1.65; }
+.artwork-image-fallback a { color: var(--wine); text-underline-offset: 0.15em; }
 .artwork-caption { display: flex; flex-wrap: wrap; gap: 0.35rem 0.48rem; align-items: baseline; margin-top: 0.7rem; color: #544a42; font-size: 0.82rem; line-height: 1.5; }
 .artwork-caption cite { color: var(--wine-dark); font: italic 600 0.94rem var(--serif); }
 .caption-separator { color: #9c7467; }
@@ -121,13 +125,26 @@ textarea::placeholder { color: #786e66; opacity: 0.85; }
 .site-footer > span:first-child { color: var(--wine); font-weight: 700; letter-spacing: 0.14em; }
 .reset-link { border: 0; padding: 0.35rem 0; background: transparent; color: var(--wine); cursor: pointer; text-decoration: underline; text-underline-offset: 0.15em; font-size: 0.78rem; }
 
-/* Stage 2: the real Marble destination cannot be framed by this site. */
+/* Stage 2: locally hosted Gaussian-splat worlds rendered with Spark. */
 .marble-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr); align-items: start; gap: 1.35rem; }
 .marble-viewer { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 0.5rem; background: #211b19; box-shadow: 0 12px 30px rgba(43, 28, 20, 0.12); }
 .viewer-topline { min-height: 3.1rem; display: flex; align-items: center; gap: 0.6rem; padding: 0.75rem 1rem; color: #f8efe2; font-size: 0.8rem; }
 .viewer-mark { color: #e6bf83; font-size: 1.1rem; }
 .viewer-status { margin-left: auto; color: #dfc7ae; font-size: 0.72rem; }
 .marble-preview { position: relative; min-height: 28rem; display: flex; align-items: end; overflow: hidden; background: #33271f; }
+.splat-preview { min-height: 34rem; display: block; background: radial-gradient(ellipse at 50% 40%, #4b5148, #201d1b 74%); }
+.splat-preview:fullscreen, .splat-preview:-webkit-full-screen { width: 100vw; height: 100vh; height: 100dvh; min-height: 100vh; min-height: 100dvh; max-height: 100vh; max-height: 100dvh; border: 0; border-radius: 0; background: #171513; }
+.splat-viewer { position: absolute; inset: 0; touch-action: none; }
+.splat-viewer canvas { display: block; width: 100%; height: 100%; transform: rotate(180deg); transform-origin: center; }
+.splat-loading { position: absolute; z-index: 1; top: 1rem; left: 1rem; max-width: calc(100% - 2rem); padding: 0.55rem 0.75rem; border: 1px solid rgba(255,255,255,0.22); border-radius: 0.3rem; background: rgba(25,21,19,0.76); color: #fff9ee; font-size: 0.78rem; }
+.splat-loading[data-state="error"] { background: rgba(74,16,27,0.94); }
+.splat-viewer-actions { position: absolute; z-index: 2; top: 1rem; right: 1rem; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
+.splat-viewer-action { min-height: 2.45rem; padding: 0.55rem 0.8rem; border: 1px solid rgba(255,255,255,0.55); border-radius: 0.3rem; background: rgba(25,21,19,0.8); color: #fff9ee; cursor: pointer; font: 600 0.78rem var(--sans); }
+.splat-viewer-action:hover { background: var(--wine); }
+.splat-viewer-action:focus-visible { outline-color: #fff9ee; }
+.splat-caption { position: absolute; right: 1rem; bottom: 1rem; left: 1rem; z-index: 1; width: fit-content; max-width: min(460px, calc(100% - 2rem)); padding: 0.8rem 1rem; border: 1px solid rgba(255,255,255,0.2); border-radius: 0.35rem; background: rgba(25,21,19,0.72); color: #fff9ee; pointer-events: none; }
+.splat-caption .eyebrow { margin-bottom: 0.2rem; color: #f0cf9e; font-size: 0.62rem; }
+.splat-caption p:last-child { margin: 0; color: #f0e5d7; font-size: 0.78rem; line-height: 1.45; }
 .marble-preview > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 60%; opacity: 0.67; }
 .preview-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(28, 20, 18, 0.88), rgba(28, 20, 18, 0.48) 56%, rgba(28, 20, 18, 0.13)); }
 .preview-copy { position: relative; z-index: 1; max-width: 610px; padding: clamp(1.5rem, 4vw, 3rem); color: #fff9ee; }
@@ -257,6 +274,7 @@ textarea::placeholder { color: #786e66; opacity: 0.85; }
   .stage-intro { font-size: 0.9rem; }
   .button-row .button { flex: 1 1 auto; }
   .marble-preview { min-height: 28rem; }
+  .splat-preview { min-height: 30rem; }
   .preview-shade { background: linear-gradient(0deg, rgba(28, 20, 18, 0.9), rgba(28, 20, 18, 0.38)); }
   .preview-copy { padding: 1.25rem; }
   .space-aside { grid-template-columns: 1fr; }

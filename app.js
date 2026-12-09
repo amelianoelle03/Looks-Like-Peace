@@ -24,6 +24,8 @@
   let visit = emptyVisit();
   let comparison = null;
   let comparisonInitializing = false;
+  let comparisonFrameObserver = null;
+  let comparisonResizeHandler = null;
 
   const saveVisit = () => {
     if (!artwork) return;
@@ -38,15 +40,40 @@
 
   function fillArtwork() {
     document.querySelectorAll("[data-artwork-image]").forEach((img) => {
-      img.src = artwork.image;
+      img.hidden = !artwork.image;
+      if (artwork.image) img.src = artwork.image;
+      else img.removeAttribute("src");
       img.alt = artwork.imageAlt;
+    });
+    document.querySelectorAll("[data-artwork-fallback]").forEach((fallback) => {
+      fallback.hidden = Boolean(artwork.image);
+      fallback.replaceChildren();
+      if (!artwork.image) {
+        const title = document.createElement("strong");
+        title.textContent = artwork.title;
+        const message = document.createElement("p");
+        message.textContent = artwork.imageUnavailableMessage || "The original artwork image is not available in the materials for this visit. Compare it in the historical context stage.";
+        const link = document.createElement("a");
+        link.href = artwork.museumUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "View the collection record";
+        fallback.append(title, message, link);
+      }
     });
     text("[data-artwork-title]", artwork.title);
     text("[data-artwork-artist]", artwork.artist);
     text("[data-artwork-date]", artwork.date);
     text("[data-artwork-credit]", `${artwork.museum} · ${artwork.credit}`);
-    document.querySelectorAll("[data-marble-link]").forEach((link) => { link.href = artwork.marbleUrl; });
+    window.LOOKS_LIKE_PEACE_ACTIVE_WORLD = artwork.splatFile;
+    window.dispatchEvent(new CustomEvent("looks-like-peace:world", { detail: { url: artwork.splatFile } }));
     document.querySelectorAll("[data-met-link]").forEach((link) => { link.href = artwork.museumUrl; });
+    document.querySelectorAll("[data-study-link]").forEach((link) => {
+      const available = Boolean(artwork.studyUrl);
+      link.href = artwork.studyUrl || "#";
+      link.hidden = !available;
+      link.previousElementSibling?.toggleAttribute("hidden", !available);
+    });
     document.querySelectorAll("[data-native-perspectives-link]").forEach((link) => { link.href = artwork.nativePerspectivesUrl; });
     document.querySelectorAll("[data-native-perspectives-link]").forEach((link) => {
       const available = Boolean(artwork.nativePerspectivesUrl);
@@ -65,10 +92,7 @@
       link.hidden = !available;
       link.previousElementSibling?.toggleAttribute("hidden", !available);
     });
-    document.querySelectorAll("[data-welcome-image]").forEach((img) => { img.src = artwork.image; });
-    document.querySelectorAll("[data-marble-link]").forEach((link) => link.addEventListener("click", () => {
-      document.querySelector("#marble-status").textContent = "Opening in a new tab…";
-    }));
+    document.querySelectorAll("[data-welcome-image]").forEach((img) => { img.src = artwork.image || artwork.thumbnail || ""; });
     renderWalkthrough();
     renderAnnotations();
   }
@@ -83,7 +107,7 @@
       button.dataset.paintingId = painting.id;
       button.setAttribute("aria-pressed", String(painting.id === selectedPaintingId));
       const image = document.createElement("img");
-      image.src = painting.image;
+      image.src = painting.thumbnail || painting.image;
       image.alt = "";
       image.loading = "lazy";
       const copy = document.createElement("span");
@@ -149,6 +173,10 @@
     const nextArtwork = paintings.find((item) => item.id === selectedPaintingId);
     if (!nextArtwork) return;
     if (artwork && artwork.id !== nextArtwork.id) {
+      comparisonFrameObserver?.disconnect();
+      comparisonFrameObserver = null;
+      if (comparisonResizeHandler) window.removeEventListener("resize", comparisonResizeHandler);
+      comparisonResizeHandler = null;
       comparison = null;
       comparisonInitializing = false;
       const mount = document.querySelector("#juxtapose-mount");
@@ -230,6 +258,8 @@
   function goToStage(stage, focusHeading = true) {
     const target = Math.min(4, Math.max(1, Number(stage) || 1));
     visit.stage = target;
+    window.LOOKS_LIKE_PEACE_ACTIVE_STAGE = target;
+    window.dispatchEvent(new CustomEvent("looks-like-peace:stage", { detail: { stage: target } }));
     saveVisit();
     document.querySelectorAll("[data-stage-panel]").forEach((panel) => {
       const active = Number(panel.dataset.stagePanel) === target;
@@ -241,7 +271,10 @@
       else button.removeAttribute("aria-current");
     });
     updateReconsider();
-    if (target === 3) requestAnimationFrame(initComparison);
+    if (target === 3) {
+      if (artwork?.juxtaposeEmbed) initComparison();
+      else requestAnimationFrame(initComparison);
+    }
     if (focusHeading) document.querySelector(`#stage-${target} h1`)?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
@@ -273,6 +306,7 @@
   function makeAnnotationImage() {
     return new Promise((resolve, reject) => {
       const base = new Image();
+      base.crossOrigin = "anonymous";
       base.onload = () => {
         const canvas = document.createElement("canvas");
         canvas.width = base.naturalWidth;
@@ -332,26 +366,42 @@
   }
 
   async function initComparison() {
-    if (comparison || comparisonInitializing) return;
-    comparisonInitializing = true;
     const mount = document.querySelector("#juxtapose-mount");
     const fallback = document.querySelector("#comparison-fallback");
     if (artwork.juxtaposeEmbed) {
+      const currentFrame = mount.querySelector("iframe");
+      if (currentFrame?.src === artwork.juxtaposeEmbed) return;
       const frame = document.createElement("iframe");
       frame.className = "juxtapose-embed-frame";
       frame.src = artwork.juxtaposeEmbed;
       frame.title = `${artwork.title} original and annotated comparison`;
       frame.loading = "lazy";
       frame.allow = "fullscreen";
-      frame.style.height = `${artwork.juxtaposeHeight || 947}px`;
+      const baseHeight = artwork.juxtaposeHeight || 947;
+      const resizeFrame = () => {
+        const width = mount.clientWidth;
+        const fittedHeight = artwork.juxtaposeAspectRatio
+          ? Math.ceil(width / artwork.juxtaposeAspectRatio + (artwork.juxtaposeFrameChrome || 44))
+          : baseHeight;
+        frame.style.height = `${fittedHeight}px`;
+      };
+      resizeFrame();
       mount.replaceChildren(frame);
+        comparisonResizeHandler = resizeFrame;
+        window.addEventListener("resize", comparisonResizeHandler);
+      if (artwork.juxtaposeAspectRatio && "ResizeObserver" in window) {
+        comparisonFrameObserver?.disconnect();
+        comparisonFrameObserver = new ResizeObserver(resizeFrame);
+        comparisonFrameObserver.observe(mount);
+      }
       comparison = { embedded: true };
       document.querySelectorAll("[data-compare]").forEach((button) => { button.disabled = true; });
-      comparisonInitializing = false;
       return;
     }
+    if (comparison || comparisonInitializing) return;
+    comparisonInitializing = true;
     try {
-      const annotationImage = await makeAnnotationImage();
+      const annotationImage = artwork.comparisonImage || await makeAnnotationImage();
       if (!window.juxtapose?.JXSlider) throw new Error("JuxtaposeJS did not load");
       comparison = await new Promise((resolve, reject) => {
         const timeout = window.setTimeout(() => reject(new Error("JuxtaposeJS did not finish loading both images")), 12000);
